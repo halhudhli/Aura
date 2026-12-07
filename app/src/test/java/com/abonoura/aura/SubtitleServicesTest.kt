@@ -183,7 +183,7 @@ class SubtitleServicesTest {
             }
             assertFalse(failure.message.orEmpty().contains("private-config"))
             if (status == 406) assertTrue(failure.message.orEmpty().contains("حد التحميل"))
-            if (status == 429) assertTrue(failure.message.orEmpty().contains("انتظر"))
+            if (status == 429) assertTrue(failure.message.orEmpty().contains("بعد قليل"))
         }
     }
 
