@@ -84,6 +84,7 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
             }
             MediaType.Playlist -> importPlaylist(request.source,request.title)
             MediaType.Video -> {
+                if(request.queue.isNotEmpty()){onPlay(request);return}
                 val list=playlists.firstOrNull{p->p.entries.any{it.source==request.source}}
                 val queue=list?.entries?.map{QueueItem(it.source,it.title,it.headers)} ?: media.filter{it.type==MediaType.Video}.map{QueueItem(it.source,it.title)}
                 onPlay(request.copy(queue=queue))
@@ -110,6 +111,32 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
     if(settings) {BackHandler {settings=false};SettingsScreen(BuildConfig.VERSION_NAME){settings=false};return}
     if(audioExpanded) {BackHandler {audioExpanded=false};AudioScreen {audioExpanded=false};return}
     if(network){NetworkBrowser({network=false}){request->if(request.mediaType==MediaType.Playlist){network=false;importPlaylist(request.source,request.title)}else play(request)};return}
+    // The chosen interface (قاعة العرض · الموجة · سكون) draws its own home and folder pages.
+    val face=Prefs.face
+    var openFolder by remember{mutableStateOf<String?>(null)}
+    if(face!=AuraFace.Classic) {
+        val folderName=openFolder
+        if(folderName!=null) {
+            BackHandler{openFolder=null}
+            val model=remember(folderName,media,historyVersion){FolderModel(folderName,folderEpisodes(media,folderName))}
+            FaceFolderPage(face,model,{openFolder=null}){play(it)}
+            return
+        }
+        if(tab==0) {
+            val data=remember(media,playlists,historyVersion,favoritesVersion){buildHomeData(media,playlists)}
+            FaceHome(face,data,HomeActions(
+                openTab={tab=it;folder=null;selectedPlaylist=null;group=null},
+                openSettings={settings=true},
+                openNetwork={network=true},
+                openFolder={openFolder=it},
+                play={play(it)},
+                addFiles={filePicker.launch(arrayOf("video/*","audio/*","application/x-mpegurl","application/vnd.apple.mpegurl"))},
+                search={search=it;tab=1},
+            ))
+            if(AudioPlayback.title.isNotBlank())Box(Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),contentAlignment=Alignment.BottomCenter){AudioMiniPlayer{audioExpanded=true}}
+            return
+        }
+    }
     if(folder!=null || selectedPlaylist!=null)BackHandler {folder=null;selectedPlaylist=null;group=null}
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         val wide=maxWidth>=840.dp
@@ -122,13 +149,13 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
             Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal=if(wide)8.dp else 16.dp)) {
                 Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if(tab==0)"أهلًا بك في أورا" else listOf("الرئيسية","ملفاتك","مكتبة الصوت","البث والقوائم")[tab],color=c.text,fontSize=25.sp,fontWeight=FontWeight.Bold)
-                        Text("شاهد، استمع، وتابع من حيث توقفت",color=c.subText,fontSize=12.sp)
+                        Text(if(tab==0)"الرئيسية" else listOf("الرئيسية","الملفات","مكتبة الصوت","البث والقوائم")[tab],color=c.text,fontSize=25.sp,fontWeight=FontWeight.Bold)
+                        Text("مشاهدة واستماع ومتابعة من موضع التوقف",color=c.subText,fontSize=12.sp)
                     }
                     IconButton(onClick={revision++}) {Icon(Icons.Rounded.Refresh,"تحديث",tint=c.accent)}
                     IconButton(onClick={settings=true}) {Icon(Icons.Rounded.Settings,"الإعدادات",tint=c.text)}
                 }
-                OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text("ابحث في مكتبتك والقنوات")},leadingIcon={Icon(Icons.Rounded.Search,null)},singleLine=true)
+                OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),placeholder={Text("بحث في المكتبة والقنوات")},leadingIcon={Icon(Icons.Rounded.Search,null)},singleLine=true)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Chip("فتح ملفات",false){filePicker.launch(arrayOf("video/*","audio/*","application/x-mpegurl","application/vnd.apple.mpegurl"))}
                     Chip("رابط",false){playlistLink=false;linkDialog=true};Chip("إضافة مجلد",false){folderPicker.launch(null)}
@@ -156,7 +183,7 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
                         }
                         item {Text("أُضيف مؤخرًا",color=c.text,fontSize=19.sp,fontWeight=FontWeight.SemiBold)}
                         items(media.filter{it.title.contains(search,true)}.sortedByDescending{it.dateAdded}.take(12),key={it.source}) { MediaItemRow(it,{play(it.playRequest())}) }
-                        if(media.isEmpty())item { EmptyLibrary("مكتبتك جاهزة لاستقبال ملفاتك", "افتح ملفات أو مجلدًا، أو اسمح بالوصول إلى وسائط الجهاز") }
+                        if(media.isEmpty())item { EmptyLibrary("المكتبة جاهزة لاستقبال الملفات", "تُفتح ملفات أو مجلد، أو يُسمح بالوصول إلى وسائط الجهاز") }
                     }
                     1,2 -> {
                         val type=if(tab==2)MediaType.Audio else MediaType.Video
@@ -171,14 +198,14 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
                         Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom=8.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             Chip("الكل",folder==null){folder=null};media.filter{it.type==type}.map{groupName(it)}.distinct().sorted().forEach { name -> Chip(name,folder==name){folder=name} }
                         }
-                        if(ordered.isEmpty())Box(Modifier.weight(1f)){EmptyLibrary("لا توجد ملفات هنا","جرّب تغيير البحث أو إضافة ملفات")}
+                        if(ordered.isEmpty())Box(Modifier.weight(1f)){EmptyLibrary("لا توجد ملفات هنا","يمكن تغيير البحث أو إضافة ملفات")}
                         else if(grid)LazyVerticalGrid(GridCells.Adaptive(220.dp),Modifier.weight(1f),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {items(ordered,key={it.source}) { MediaItemRow(it,{play(it.playRequest())}) }}
                         else LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {items(ordered,key={it.source}){MediaItemRow(it,{play(it.playRequest())})}}
                     }
                     3 -> {
                         val list=playlists.firstOrNull{it.id==selectedPlaylist}
                         if(list==null)LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                            item {Text("استورد ملف قائمة أو رابط اشتراكك. القنوات تأتي من المصدر الذي تختاره.",color=c.subText,fontSize=13.sp)}
+                            item {Text("تُستورد القوائم من ملف أو من رابط الاشتراك، والقنوات تأتي من المصدر المختار.",color=c.subText,fontSize=13.sp)}
                             items(playlists,key={it.id}) { p -> Column(Modifier.fillMaxWidth().auraCard().clickable {selectedPlaylist=p.id;group=null}.padding(16.dp)) {
                                 Text(p.name,color=c.text,fontSize=19.sp);Text("${p.entries.size} عنصر · ${p.entries.map{it.group}.distinct().size} مجموعة",color=c.subText,fontSize=12.sp)
                                 Row {TextButton(onClick={importPlaylist(p.source,p.name)}){Text("تحديث")};TextButton(onClick={scope.launch{PlaylistRepository.delete(context,p.id);playlists=PlaylistRepository.load(context)}}){Text("حذف")}}

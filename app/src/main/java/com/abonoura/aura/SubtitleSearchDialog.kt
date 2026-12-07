@@ -209,9 +209,9 @@ fun OnlineSubtitlesDialog(videoTitle: String, onDismiss: () -> Unit, onDownloade
                                 }
                             }
                             if (!client.configured) {
-                                item { Text("البحث عن الترجمة غير مفعّل في هذه النسخة بعد. يمكنك اختيار ترجمة من ملف على جهازك.") }
+                                item { Text("البحث عن الترجمة غير مفعّل في هذه النسخة بعد. يمكن اختيار ترجمة من ملف على الجهاز.") }
                             } else if (!searched && !searching && error == null) {
-                                item { Text("ابحث بالاسم ثم اختر العمل المطابق للفيديو. بعدها اختر نسخة الترجمة المناسبة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) }
+                                item { Text("يُبحث بالاسم ثم يُختار العمل المطابق للفيديو، وبعدها نسخة الترجمة المناسبة.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp) }
                             }
                             error?.let { message -> item {
                                 Text(message, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
@@ -219,7 +219,7 @@ fun OnlineSubtitlesDialog(videoTitle: String, onDismiss: () -> Unit, onDownloade
                             } }
                             warnings.forEach { warning -> item { Text(warning, color = MaterialTheme.colorScheme.error, fontSize = 13.sp) } }
                             if (searched && selected == null) {
-                                item { Text(if (titles.isEmpty()) "لم نعثر على عمل بهذا الاسم. جرّب الاسم الأصلي أو غيّر النوع بين فيلم ومسلسل." else "اختر العمل المطابق للفيديو:") }
+                                item { Text(if (titles.isEmpty()) "لم يُعثر على عمل بهذا الاسم. يُقترح الاسم الأصلي أو تغيير النوع بين فيلم ومسلسل." else "العمل المطابق للفيديو:") }
                             }
                             items(titles, key = { it.id }) { media ->
                                 Column(Modifier.fillMaxWidth().clickable(enabled = downloading == null && !searching) { selected = media; search() }.padding(vertical = 12.dp)) {
@@ -229,7 +229,7 @@ fun OnlineSubtitlesDialog(videoTitle: String, onDismiss: () -> Unit, onDownloade
                                 }
                             }
                             if (searched && selected != null && results.isEmpty() && warnings.isEmpty()) {
-                                item { Text("لم نعثر على ترجمة بهذه اللغة. جرّب لغة أخرى وتأكد أنها مفعّلة في إعداد الإضافة.") }
+                                item { Text("لم يُعثر على ترجمة بهذه اللغة. يُقترح تجربة لغة أخرى والتأكد من تفعيلها في إعداد الإضافة.") }
                             }
                             if (results.isNotEmpty()) {
                                 item { Column {

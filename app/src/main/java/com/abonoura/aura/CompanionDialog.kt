@@ -17,8 +17,8 @@ import java.io.File
     var job by remember{mutableStateOf<Job?>(null)}
     DisposableEffect(Unit){onDispose{job?.cancel()}}
     AlertDialog(onDismissRequest={job?.cancel();onDismiss()},title={Text("مرافق أورا · Gemini")},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Text("عند الإرسال يُرسل السؤال وعنوان الملف إلى Google. ترجمة الملف تُرسل نص الترجمة فقط، وتستخدم حسابك وحصته.")
-        OutlinedTextField(question,{question=it.take(4000)},label={Text("اسأل عن العمل أو اكتب طلبك")})
+        Text("عند الإرسال يُرسل السؤال وعنوان الملف إلى Google. ترجمة الملف تُرسل نص الترجمة فقط، وتُحتسب على حساب Gemini المُعدّ وحصته.")
+        OutlinedTextField(question,{question=it.take(4000)},label={Text("سؤال عن العمل أو طلب")})
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         if(answer.isNotBlank())Text(answer)
         if(subtitlePath!=null)TextButton(enabled=!busy,onClick={job=scope.launch {

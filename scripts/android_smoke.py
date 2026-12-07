@@ -55,8 +55,14 @@ adb("logcat", "-c")
 adb("shell", "wm", "size", "1280x800")
 adb("shell", "wm", "density", "160")
 launch()
-assert any(n.get("text") == "أهلًا بك في أورا" for n in nodes()), "Home must open without library permission"
+assert any(n.get("text") == "الإعدادات" or n.get("content-desc") == "الإعدادات" for n in nodes()), "Home must open without library permission"
 capture("01-tablet-without-permission")
+# The new interfaces (قاعة العرض by default): switch to the classic one, which the checks below walk through.
+tap("الإعدادات")
+capture("01b-face-settings")
+tap("الكلاسيكية")
+adb("shell", "input", "keyevent", "4")
+time.sleep(1)
 for permission in ["READ_MEDIA_VIDEO", "READ_MEDIA_AUDIO"]:
     adb("shell", "pm", "grant", PACKAGE, "android.permission."+permission)
 adb("shell", "mkdir", "-p", "/sdcard/Movies", "/sdcard/Music", "/sdcard/Download")

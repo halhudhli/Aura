@@ -29,10 +29,10 @@ object PlaylistRepository {
                     resolved
                 }else PlaylistParser.resolve(value,base)
             }
-            require(!missingLocalAccess){"القائمة تحتوي ملفات محلية؛ أضف المجلد الذي يحتويها عبر «إضافة مجلد»، ثم أعد فتح القائمة"}
+            require(!missingLocalAccess){"القائمة تحتوي ملفات محلية؛ يُضاف المجلد الذي يحتويها عبر «إضافة مجلد»، ثم يُعاد فتح القائمة"}
             parsed
         }
-        require(!parsed.isHls) { "هذا رابط بث HLS؛ افتحه كفيديو مباشر" }
+        require(!parsed.isHls) { "هذا رابط بث HLS؛ يُفتح كفيديو مباشر" }
         require(parsed.entries.isNotEmpty()) { "لم نعثر على عناصر قابلة للتشغيل في القائمة" }
         val id=MessageDigest.getInstance("SHA-256").digest(source.toByteArray()).take(12).joinToString("") { "%02x".format(it) }
         val saved=SavedPlaylist(id,name?.trim()?.takeIf { it.isNotEmpty() } ?: xtream?.first ?: "قائمتي",source,parsed.entries,parsed.epgUrl)

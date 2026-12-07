@@ -9,7 +9,7 @@ import java.net.URL
 
 object Gemini {
     suspend fun answer(context:Context,prompt:String):String=withContext(Dispatchers.IO) {
-        val key=PrivateSettings.get(context,"gemini_key");require(key.isNotBlank()){"أضف مفتاح Gemini في الإعدادات أولًا"}
+        val key=PrivateSettings.get(context,"gemini_key");require(key.isNotBlank()){"يلزم إعداد مفتاح Gemini في الإعدادات أولًا"}
         val model=PrivateSettings.get(context,"gemini_model").ifBlank{"gemini-2.5-flash"}
         require(model.matches(Regex("[a-zA-Z0-9._-]{1,100}"))){"اسم النموذج غير صالح"}
         val c=URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent").openConnection() as HttpURLConnection

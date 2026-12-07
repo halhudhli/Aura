@@ -104,23 +104,32 @@ private val AuraTypography=Typography().let{t->t.copy(
 @Composable
 fun Modifier.auraCard(shape: Shape = CardShape): Modifier {
     val c = LocalAura.current
-    return this.clip(shape).background(if(Prefs.look==AuraLook.Glass)c.card.copy(alpha=Prefs.glassOpacity/100f)else c.card).border(1.dp, c.line, shape)
+    return this.clip(shape).background(if(Prefs.face==AuraFace.Classic && Prefs.look==AuraLook.Glass)c.card.copy(alpha=Prefs.glassOpacity/100f)else c.card).border(1.dp, c.line, shape)
 }
 
 /** Applies the look and draws its background once, behind every screen. */
 @Composable
 fun AuraTheme(motionEnabled: Boolean = true, content: @Composable () -> Unit) {
     val look = Prefs.look
-    val colors = remember(look) { colorsFor(look) }
+    val face = Prefs.face
+    val colors = remember(look, face) { if (face == AuraFace.Classic) colorsFor(look) else face.colors() }
+    val typography = remember(face) {
+        if (face == AuraFace.Classic) AuraTypography else FaceFonts.body(face).let { f -> Typography().let { t -> t.copy(
+            displayLarge=t.displayLarge.copy(fontFamily=f),displayMedium=t.displayMedium.copy(fontFamily=f),displaySmall=t.displaySmall.copy(fontFamily=f),
+            headlineLarge=t.headlineLarge.copy(fontFamily=f),headlineMedium=t.headlineMedium.copy(fontFamily=f),headlineSmall=t.headlineSmall.copy(fontFamily=f),
+            titleLarge=t.titleLarge.copy(fontFamily=f),titleMedium=t.titleMedium.copy(fontFamily=f),titleSmall=t.titleSmall.copy(fontFamily=f),
+            bodyLarge=t.bodyLarge.copy(fontFamily=f),bodyMedium=t.bodyMedium.copy(fontFamily=f),bodySmall=t.bodySmall.copy(fontFamily=f),
+            labelLarge=t.labelLarge.copy(fontFamily=f),labelMedium=t.labelMedium.copy(fontFamily=f),labelSmall=t.labelSmall.copy(fontFamily=f)) } }
+    }
     val scheme = if (colors.isLight) {
         lightColorScheme(primary = colors.accent, onPrimary = colors.onAccent, secondary = Color(0xFF7242D0), surface = Color.White, onSurface = colors.text)
     } else {
         darkColorScheme(primary = colors.accent, onPrimary = colors.onAccent, secondary = Color(0xFFB69BFF), surface = Color(0xFF10192B), onSurface = colors.text)
     }
     CompositionLocalProvider(LocalAura provides colors) {
-        MaterialTheme(colorScheme = scheme, typography=AuraTypography) {
+        MaterialTheme(colorScheme = scheme, typography=typography) {
             Box(Modifier.fillMaxSize().background(colors.background)) {
-                if (look == AuraLook.Glass) WallpaperBackground(motionEnabled)
+                if (face == AuraFace.Classic && look == AuraLook.Glass) WallpaperBackground(motionEnabled)
                 content()
             }
         }

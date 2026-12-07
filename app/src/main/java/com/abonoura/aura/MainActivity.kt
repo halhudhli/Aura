@@ -32,8 +32,8 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 AuraTheme(motionEnabled=playing==null) {
                     SideEffect {WindowCompat.getInsetsController(window,window.decorView).let{bars->
-                        bars.isAppearanceLightStatusBars=Prefs.look==AuraLook.Light
-                        bars.isAppearanceLightNavigationBars=Prefs.look==AuraLook.Light
+                        bars.isAppearanceLightStatusBars=Prefs.face==AuraFace.Classic && Prefs.look==AuraLook.Light
+                        bars.isAppearanceLightNavigationBars=Prefs.face==AuraFace.Classic && Prefs.look==AuraLook.Light
                     }}
                     MediaCenterScreen(incoming,onConsumed={incoming=emptyList()},onPlay={request ->
                         AudioPlayback.controller?.pause();playing=request

@@ -61,9 +61,9 @@ fun VisualSubtitleSyncDialog(
                 require(file.isFile && file.length() in 1..MAX_SUBTITLE_BYTES.toLong())
                 SubtitleCues.parse(SubtitleText.decode(file.readBytes()))
             }
-            if (cues.isEmpty()) error = "لم نعثر على جمل في ملف الترجمة. جرّب ملفًا آخر."
+            if (cues.isEmpty()) error = "لم يُعثر على جمل في ملف الترجمة. يُقترح ملف آخر."
         } catch (cancelled: CancellationException) { throw cancelled
-        } catch (_: Exception) { error = "تعذّر قراءة جمل الترجمة. اختر ترجمة من ملف أو من البحث أولًا." }
+        } catch (_: Exception) { error = "تعذّر قراءة جمل الترجمة. يلزم اختيار ترجمة من ملف أو من البحث أولًا." }
         loading = false
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -75,13 +75,13 @@ fun VisualSubtitleSyncDialog(
                             Text("المزامنة باختيار جملة", modifier = Modifier.weight(1f), fontSize = 18.sp)
                             TextButton(onClick = onDismiss) { Text("إغلاق") }
                         }
-                        Text("عند سماع بداية جملة اضغط «التقط اللحظة»، ثم اختر ترجمتها من القائمة لضبط التوقيت.", fontSize = 13.sp)
+                        Text("عند سماع بداية جملة يُضغط «التقط اللحظة»، ثم تُختار ترجمتها من القائمة لضبط التوقيت.", fontSize = 13.sp)
                         Row {
                             TextButton(onClick = onTogglePlayback) { Text(if (paused) "تشغيل" else "إيقاف مؤقت") }
                             TextButton(onClick = onCapture, enabled = !loading && error == null) { Text("التقط اللحظة") }
                             capturedMs?.let { Text(formatDuration(it), modifier = Modifier.padding(12.dp)) }
                         }
-                        OutlinedTextField(query, { query = it }, label = { Text("ابحث داخل جمل الترجمة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(query, { query = it }, label = { Text("بحث داخل جمل الترجمة") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                         if (loading) CircularProgressIndicator()
                         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         val filtered = remember(cues, query) { if (query.isBlank()) cues else cues.filter { it.text.contains(query.trim(), true) } }

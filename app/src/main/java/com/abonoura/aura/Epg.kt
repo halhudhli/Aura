@@ -64,7 +64,7 @@ object EpgRepository {
         require(id.matches(Regex("[a-f0-9]{24}")))
         val file=File(context.cacheDir,"epg-$id.xml")
         if(refresh || !file.exists() || System.currentTimeMillis()-file.lastModified()>6*3600000) {
-            require(url.startsWith("http://")||url.startsWith("https://")) {"أضف رابط XMLTV صالحًا"}
+            require(url.startsWith("http://")||url.startsWith("https://")) {"يلزم رابط XMLTV صالح"}
             val c=URL(url).openConnection() as HttpURLConnection
             val bytes=try {c.connectTimeout=15000;c.readTimeout=25000;require(c.responseCode in 200..299){"تعذّر تحميل دليل البرامج"}
                 c.inputStream.use {raw->val input=java.io.PushbackInputStream(raw,2);val magic=ByteArray(2);val n=input.read(magic);if(n>0)input.unread(magic,0,n)

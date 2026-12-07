@@ -18,6 +18,8 @@ object Prefs {
 
     var look by mutableStateOf(AuraLook.Glass)
         private set
+    var face by mutableStateOf(AuraFace.Cinema)
+        private set
     var backgroundFile by mutableStateOf<String?>(null)
         private set
     var backgroundDim by mutableStateOf(20)
@@ -55,6 +57,7 @@ object Prefs {
         if (::sp.isInitialized) return
         sp = context.applicationContext.getSharedPreferences("aura", Context.MODE_PRIVATE)
         look = AuraLook.entries.firstOrNull { it.name == sp.getString("look", null) } ?: AuraLook.Glass
+        face = AuraFace.entries.firstOrNull { it.name == sp.getString("face", null) } ?: AuraFace.Cinema
         backgroundFile = sp.getString("bg_file", null)
         backgroundDim = sp.getInt("bg_dim", 20)
         backgroundBlur = sp.getInt("bg_blur", 8).coerceIn(0, 30)
@@ -74,6 +77,7 @@ object Prefs {
     }
 
     fun putLook(value: AuraLook) { look = value; sp.edit().putString("look", value.name).apply() }
+    fun putFace(value: AuraFace) { face = value; sp.edit().putString("face", value.name).apply() }
     fun putBackground(file: String?) { backgroundFile = file; sp.edit().putString("bg_file", file).apply() }
     fun putWallpaper(file: String?, kind: String = "image") {
         backgroundFile=file; backgroundKind=kind

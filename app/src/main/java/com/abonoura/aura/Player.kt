@@ -518,6 +518,24 @@ fun PlayerScreen(request: PlayRequest, inPip: Boolean, onEnterPip: () -> Unit, o
             }
 
             AnimatedVisibility(controls && !locked, enter = fadeIn(), exit = fadeOut()) {
+                // The chosen interface (قاعة العرض · الموجة · سكون) draws its own controls.
+                if (Prefs.face != AuraFace.Classic) FaceChrome(Prefs.face, request.title, state, scrubbing, scrubValue, ChromeActions(
+                    close = { close() },
+                    lock = { locked = true; touch() },
+                    pip = { onEnterPip() },
+                    seekBy = { seekBy(it); touch() },
+                    togglePause = { view?.setPaused(!state.paused); touch() },
+                    scrub = { scrubbing = true; scrubValue = it; touch() },
+                    scrubEnd = { if (scrubbing) seekTo(scrubValue.toLong()); scrubbing = false },
+                    tools = { openPanel(Panel.Tools) },
+                    subtitles = { openPanel(Panel.Subtitles) },
+                    audio = { openPanel(Panel.Audio) },
+                    speed = { openPanel(Panel.Speed) },
+                    effects = { openPanel(Panel.Effects) },
+                    aspect = { resize = (resize + 1) % 3; view?.setResize(resize); flash(listOf("ملاءمة", "تكبير", "تمديد")[resize]); touch() },
+                    rotate = { landscape = !landscape; touch() },
+                    next = onNext,
+                )) else
                 // The player keeps a left-to-right layout so the seek bar and skip buttons read naturally.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Box(
@@ -603,12 +621,12 @@ fun PlayerScreen(request: PlayRequest, inPip: Boolean, onEnterPip: () -> Unit, o
                         Panel.Subtitles -> {
                             Choice("البحث عن ترجمة عبر الإنترنت…", false) { panel = Panel.None; onlineSubtitles = true }
                             Choice("المزامنة بالسمع والرؤية…", false) {
-                                if (state.subtitleTracks.none { it.selected }) flash("حدد ترجمة أولًا")
+                                if (state.subtitleTracks.none { it.selected }) flash("يلزم تحديد ترجمة أولًا")
                                 else { resetCapture(); panel = Panel.None; syncByEar = true }
                             }
                             Choice("المزامنة باختيار جملة…", false) {
                                 val path = state.subtitleTracks.firstOrNull { it.selected }?.externalPath
-                                if (path == null) flash("اختر ترجمة من ملف أو من البحث أولًا")
+                                if (path == null) flash("يلزم اختيار ترجمة من ملف أو من البحث أولًا")
                                 else {
                                     resetCapture(); syncByEar = false; panel = Panel.None
                                     visualPosition = null
@@ -619,7 +637,7 @@ fun PlayerScreen(request: PlayRequest, inPip: Boolean, onEnterPip: () -> Unit, o
                             Choice("شكل الترجمة…", false) { panel = Panel.Appearance }
                             Choice("مزامنة تلقائية للتوقيت…",false) {
                                 val path=state.subtitleTracks.firstOrNull{it.selected}?.externalPath
-                                if(path==null)flash("اختر ترجمة من ملف أو البحث أولًا")else{automaticSync=path;panel=Panel.None}
+                                if(path==null)flash("يلزم اختيار ترجمة من ملف أو من البحث أولًا")else{automaticSync=path;panel=Panel.None}
                             }
                             Choice("إلغاء الترجمة الثانية",secondarySubtitle==null){secondarySubtitle=null;view?.selectSecondarySubtitle(null)}
                             state.subtitleTracks.filterNot{it.selected}.forEach{track->Choice("ترجمة ثانية: ${track.label}",secondarySubtitle==track.id){secondarySubtitle=track.id;view?.selectSecondarySubtitle(track.id)}}
@@ -679,7 +697,7 @@ fun PlayerScreen(request: PlayRequest, inPip: Boolean, onEnterPip: () -> Unit, o
                             Choice("نهاية التكرار B: ${repeatEnd?.let { formatDuration(it) } ?: "غير محددة"}", repeatEnd != null) {
                                 view?.capturePosition { position ->
                                     val start = repeatStart
-                                    if (start == null || position - start < 500L) flash("حدد بداية A ثم نهاية بعدها بنصف ثانية على الأقل")
+                                    if (start == null || position - start < 500L) flash("يُحدَّد A ثم B بعده بنصف ثانية على الأقل")
                                     else { resetCapture(); repeatEnd = position; view?.setRepeat(start, position); flash("تم تفعيل تكرار المقطع") }
                                 }
                             }
@@ -711,7 +729,7 @@ fun PlayerScreen(request: PlayRequest, inPip: Boolean, onEnterPip: () -> Unit, o
                             state.chapters.forEach { chapter -> Choice("${formatDuration(chapter.positionMs)} · ${chapter.title}", false) { seekTo(chapter.positionMs); panel = Panel.None } }
                         }
                         Panel.Bookmarks -> {
-                            if (bookmarks.isEmpty()) Text("أضف علامة من أدوات المشغّل للعودة إلى المشهد لاحقًا.", color = Color.White)
+                            if (bookmarks.isEmpty()) Text("تُضاف العلامات من أدوات المشغّل للعودة إلى المشهد لاحقًا.", color = Color.White)
                             bookmarks.forEach { position -> Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(Modifier.weight(1f)) { Choice(formatDuration(position)+PlaybackBookmarks.note(context,request.source,position).let{if(it.isBlank())""else" · $it"}, false) { seekTo(position); panel = Panel.None } }
                                 androidx.compose.material3.TextButton(onClick={editingBookmark=position}){Text("ملاحظة")}

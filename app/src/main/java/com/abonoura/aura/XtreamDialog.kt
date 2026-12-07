@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
     var name by remember{mutableStateOf("")};var server by remember{mutableStateOf("")};var user by remember{mutableStateOf("")};var password by remember{mutableStateOf("")}
     var kind by remember{mutableStateOf("live")};var error by remember{mutableStateOf<String?>(null)}
     AlertDialog(onDismissRequest=onDismiss,title={Text("اشتراك Xtream")},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Text("استخدم عنوان وبيانات اشتراكك. يُحفظ تسجيل الدخول مشفّرًا على الجهاز.")
+        Text("يُستخدم عنوان الاشتراك وبياناته، ويُحفظ تسجيل الدخول مشفّرًا على الجهاز.")
         Xtream.portals(context).forEach{portal->TextButton(onClick={onImport(Xtream.source(portal,kind));onDismiss()}){Text("${portal.name} · استيراد")}}
         OutlinedTextField(name,{name=it},label={Text("اسم الاشتراك")},singleLine=true);OutlinedTextField(server,{server=it},label={Text("https://server:port")},singleLine=true)
         OutlinedTextField(user,{user=it},label={Text("المستخدم")},singleLine=true);OutlinedTextField(password,{password=it},label={Text("كلمة المرور")},singleLine=true,visualTransformation=PasswordVisualTransformation())

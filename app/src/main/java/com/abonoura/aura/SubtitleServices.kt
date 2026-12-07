@@ -140,7 +140,7 @@ class SubtitleSearchClient internal constructor(private val addons: List<Subtitl
                     // A slow or broken provider must not discard working providers' results.
                     val diagnostic = (failure as? SubtitleServiceException)?.httpStatus?.let { "HTTP_$it" }
                         ?: failure.javaClass.simpleName
-                    SubtitleResults(emptyList(), listOf("تعذّر الوصول إلى ${addon.name}. يمكنك إعادة البحث لاحقًا."), listOf("${addon.name}: $diagnostic"))
+                    SubtitleResults(emptyList(), listOf("تعذّر الوصول إلى ${addon.name}. يمكن إعادة البحث لاحقًا."), listOf("${addon.name}: $diagnostic"))
                 }
             }
         }.awaitAll()
@@ -162,7 +162,7 @@ class SubtitleSearchClient internal constructor(private val addons: List<Subtitl
             GZIPInputStream(ByteArrayInputStream(response.body)).use { readLimited(it, MAX_SUBTITLE_BYTES) }
         } else response.body
         val text = SubtitleText.decode(bytes)
-        val extension = subtitleFormat(text) ?: throw SubtitleServiceException("الملف المستلم ليس ترجمة صالحة. جرّب نتيجة أخرى.")
+        val extension = subtitleFormat(text) ?: throw SubtitleServiceException("الملف المستلم ليس ترجمة صالحة. يُقترح اختيار نتيجة أخرى.")
         subtitleInterrupted()
         val temporary = File.createTempFile("subtitle-", ".tmp", directory)
         val target = File(directory, "$name.$extension")

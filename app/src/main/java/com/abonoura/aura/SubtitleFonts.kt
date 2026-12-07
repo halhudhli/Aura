@@ -12,7 +12,7 @@ import java.nio.ByteOrder
 object SubtitleFonts {
     suspend fun import(context:Context,uri:Uri):String=withContext(Dispatchers.IO) {
         val bytes=context.contentResolver.openInputStream(uri)?.use{readLimited(it,8*1024*1024)} ?: error("تعذّر قراءة الخط")
-        val family=family(bytes) ?: error("اختر خط TTF أو OTF يحتوي اسم العائلة")
+        val family=family(bytes) ?: error("يلزم خط TTF أو OTF يحتوي اسم العائلة")
         require(family.length in 1..150 && family.none{it=='\n'||it=='\r'})
         val file=File(File(context.filesDir,"fonts").apply{mkdirs()},"custom-${bytes.contentHashCode().toUInt()}.ttf")
         try {file.writeBytes(bytes);Typeface.createFromFile(file);family}catch(e:Exception){file.delete();throw e}

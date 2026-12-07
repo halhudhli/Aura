@@ -20,8 +20,8 @@ internal fun checkSubtitleStatus(status: Int) {
     when (status) {
         in 200..299 -> Unit
         401, 403 -> throw SubtitleServiceException("تعذّر الوصول إلى مصدر الترجمة. تحقق من إعداد الإضافة أو حاول لاحقًا.", status)
-        406 -> throw SubtitleServiceException("بلغت حد التحميل لدى مصدر الترجمة. جرّب لاحقًا.", status)
-        429 -> throw SubtitleServiceException("طلبات كثيرة إلى مصدر الترجمة. انتظر قليلًا ثم أعد المحاولة.", status)
+        406 -> throw SubtitleServiceException("بُلغ حد التحميل لدى مصدر الترجمة. تُعاد المحاولة لاحقًا.", status)
+        429 -> throw SubtitleServiceException("طلبات كثيرة إلى مصدر الترجمة. تُعاد المحاولة بعد قليل.", status)
         else -> throw SubtitleServiceException("مصدر الترجمة غير متاح الآن. حاول مرة أخرى لاحقًا.", status)
     }
 }

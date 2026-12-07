@@ -17,7 +17,7 @@ import java.io.File
     var result by remember{mutableStateOf<SubtitleAlignment?>(null)}
     var cues by remember{mutableStateOf<List<SubtitleCue>>(emptyList())}
     var tracks by remember{mutableStateOf<List<EmbeddedTextTrack>>(emptyList())}
-    var status by remember{mutableStateOf("اختر ترجمة مدمجة في الفيديو أو ملفًا متزامنًا ليكون مرجعًا. تُقارَن حدود الجمل محليًا؛ لا يُرسل الصوت أو الفيديو لأي خدمة.")}
+    var status by remember{mutableStateOf("تُختار ترجمة مدمجة في الفيديو أو ملف متزامن ليكون مرجعًا. تُقارَن حدود الجمل محليًا؛ لا يُرسل الصوت أو الفيديو لأي خدمة.")}
     var job by remember{mutableStateOf<Job?>(null)}
     var busy by remember{mutableStateOf(false)}
     DisposableEffect(Unit){onDispose{job?.cancel()}}
@@ -31,7 +31,7 @@ import java.io.File
                 val fit=withContext(Dispatchers.Default){SubtitleAligner.align(source,target){!activeJob.isActive}}
                 result=fit
                 status=if(fit==null)"الترجمة لا تحتوي جملًا كافية للمقارنة"else"الثقة: ${(fit.confidence*100).toInt()}% · إزاحة: ${fit.offsetMs} ms · معامل التوقيت: ${"%.5f".format(java.util.Locale.ROOT,fit.scale)}"+
-                    if(fit.confidence<.65)"\nالنتيجة ضعيفة؛ اختر مرجعًا آخر."else"\nسيُنشأ ملف مصحّح، ويظل الملف الأصلي محفوظًا."
+                    if(fit.confidence<.65)"\nالنتيجة ضعيفة؛ يُقترح اختيار مرجع آخر."else"\nسيُنشأ ملف مصحّح، ويظل الملف الأصلي محفوظًا."
             }catch(e:CancellationException){throw e}catch(e:Exception){status=e.message ?: "تعذّرت المزامنة"}finally{busy=false}
         }
     }
@@ -43,7 +43,7 @@ import java.io.File
         TextButton(enabled=!busy,onClick={picker.launch(arrayOf("*/*"))}){Text("اختيار ملف مرجعي")}
         TextButton(enabled=!busy,onClick={job=scope.launch {
             busy=true
-            runCatching{EmbeddedSubtitles.tracks(context,request)}.onSuccess{tracks=it;status=if(it.isEmpty())"لم يوفّر أندرويد مسار ترجمة نصية قابلاً للاستخراج من هذه الحاوية؛ استخدم ملفًا مرجعيًا."else"اختر مسارًا مضبوطًا مع الفيديو"}.onFailure{status="تعذّر استخراج المسارات من هذه الحاوية؛ استخدم ملفًا مرجعيًا."}
+            runCatching{EmbeddedSubtitles.tracks(context,request)}.onSuccess{tracks=it;status=if(it.isEmpty())"لم يوفّر أندرويد مسار ترجمة نصية قابلاً للاستخراج من هذه الحاوية؛ استخدم ملفًا مرجعيًا."else"يلزم اختيار مسار مضبوط مع الفيديو"}.onFailure{status="تعذّر استخراج المسارات من هذه الحاوية؛ استخدم ملفًا مرجعيًا."}
             busy=false
         }}){Text("استخراج مرجع من الفيديو")}
         tracks.forEach{track->TextButton(enabled=!busy,onClick={analyze{EmbeddedSubtitles.timeline(context,request,track)}}){Text("المسار ${track.index+1} · ${track.language.ifBlank{"لغة غير محددة"}}")}}

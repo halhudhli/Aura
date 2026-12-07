@@ -65,7 +65,7 @@ fun SubtitleSyncCard(
                 }
             }
             Text(
-                "اضغط «سمعت» عند سماع بداية جملة، و«رأيت» عند ظهور ترجمتها. استخدم الجملة نفسها، ويمكن الضغط بأي ترتيب.",
+                "يُضغط «سمعت» عند سماع بداية جملة، و«رأيت» عند ظهور ترجمتها، للجملة نفسها وبأي ترتيب.",
                 color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -73,9 +73,9 @@ fun SubtitleSyncCard(
                 SyncCaptureButton("رأيت", Icons.Rounded.Visibility, capture.sawMs != null, captureEnabled, onSaw, Modifier.weight(1f))
             }
             val instruction = when {
-                !captureEnabled -> unavailableMessage ?: "شغّل الفيديو وحدد ترجمة لبدء المزامنة."
-                capture.heardMs != null && capture.sawMs == null -> "تم تحديد السمع. اضغط «رأيت» عند ظهور ترجمة الجملة نفسها."
-                capture.sawMs != null && capture.heardMs == null -> "تم تحديد الرؤية. اضغط «سمعت» عند سماع الجملة نفسها."
+                !captureEnabled -> unavailableMessage ?: "يلزم تشغيل الفيديو وتحديد ترجمة لبدء المزامنة."
+                capture.heardMs != null && capture.sawMs == null -> "تم تحديد السمع. يُضغط «رأيت» عند ظهور ترجمة الجملة نفسها."
+                capture.sawMs != null && capture.heardMs == null -> "تم تحديد الرؤية. يُضغط «سمعت» عند سماع الجملة نفسها."
                 else -> "تُطبّق الإزاحة بعد تحديد اللحظتين."
             }
             Text(instruction, color = if (captureEnabled) accent else Color.White.copy(alpha = 0.6f), fontSize = 12.sp)

@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
                 Text(server.name,color=c.text,fontSize=20.sp);Text("${server.protocol} · ${server.host}",color=c.subText)
                 TextButton(onClick={NetworkSources.remove(context,server.id);sources=NetworkSources.all(context)}){Text("حذف")}
             }}
-            if(sources.isEmpty())item{Text("أضف خادم SMB أو SFTP أو FTP/FTPS، أو استخدم «إضافة مجلد» للوصول إلى مزوّد ملفات على جهازك.",color=c.subText)}
+            if(sources.isEmpty())item{Text("يُضاف خادم SMB أو SFTP أو FTP/FTPS، أو تُستخدم «إضافة مجلد» للوصول إلى مزوّد ملفات على الجهاز.",color=c.subText)}
         }else {
             Text("${source.name} · $path",color=c.subText,fontSize=12.sp)
             LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp)) {
