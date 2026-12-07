@@ -63,7 +63,7 @@ fun SettingsScreen(versionName: String, onBack: () -> Unit) {
 
     val parts = listOf(
         SettingsPart("المظهر") {
-                FacePicker()
+                if (Prefs.face != AuraFace.Classic) FacePicker()
                 if (Prefs.face != AuraFace.Classic) {
                     Toggle("تقليل الحركة", "تُعرض الواجهة ثابتة دون حركة الضوء والموجات", Prefs.reduceMotion) {Prefs.putReduceMotion(it)}
                 }
@@ -90,6 +90,7 @@ fun SettingsScreen(versionName: String, onBack: () -> Unit) {
                         }
                     }
                 }
+                if (Prefs.face == AuraFace.Classic) FacePicker()
         },
         SettingsPart("التشغيل") {
                 Toggle("المتابعة من آخر موضع", "يبدأ الفيديو من حيث توقفت المشاهدة", Prefs.resume) { Prefs.putResume(it) }
