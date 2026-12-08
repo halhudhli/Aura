@@ -116,6 +116,22 @@ fun Modifier.auraCard(shape: Shape = CardShape): Modifier {
     }
 }
 
+/** Small tiles and buttons inside panels. */
+fun faceTile(face: AuraFace = Prefs.face): Shape = when (face) {
+    AuraFace.Cinema -> RoundedCornerShape(4.dp)
+    AuraFace.Wave -> RoundedCornerShape(16.dp)
+    AuraFace.Calm -> RoundedCornerShape(2.dp)
+    AuraFace.Classic -> RoundedCornerShape(10.dp)
+}
+
+/** The heading type of each interface (null keeps the classic font). */
+fun faceTitleFont(face: AuraFace = Prefs.face): FontFamily? = when (face) {
+    AuraFace.Cinema -> FaceFonts.amiri
+    AuraFace.Wave -> FaceFonts.alexandria
+    AuraFace.Calm -> FaceFonts.plex
+    AuraFace.Classic -> null
+}
+
 /** The card corner of each interface: cinema frames, wave bubbles, calm squares. */
 fun faceShape(face: AuraFace): Shape = when (face) {
     AuraFace.Cinema -> RoundedCornerShape(4.dp)

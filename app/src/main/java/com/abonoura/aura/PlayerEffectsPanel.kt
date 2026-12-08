@@ -29,7 +29,7 @@ fun PlayerEffectsPanel(
 ) {
     val current = effects.normalized()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("الصورة", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text("الصورة", color = Color.White, fontFamily = faceTitleFont(), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             VideoPreset.entries.forEach { preset ->
                 EffectsOption(
@@ -45,7 +45,7 @@ fun PlayerEffectsPanel(
         EffectsStepper("تشبّع الألوان", current.saturation) { onChange(current.copy(saturation = it)) }
         EffectsStepper("غاما", current.gamma) { onChange(current.copy(gamma = it)) }
 
-        Text("تحسين الصورة", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+        Text("تحسين الصورة", color = Color.White, fontFamily = faceTitleFont(), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
         EffectsToggle("مطابقة سرعة الشاشة مع الفيلم", "تُضبط سرعة تحديث الشاشة على مضاعف سرعة لقطات الفيلم لإزالة الرجفة.", current.matchRefresh) { onChange(current.copy(matchRefresh = it)) }
         EffectsToggle("نعومة الحركة", "تُمزج اللقطات على سرعة الشاشة فتصبح المشاهد المتحركة أنعم. أقرب خيار لتقنية MEMC.", current.smoothMotion) { onChange(current.copy(smoothMotion = it)) }
         EffectsToggle("إزالة التكتل", "تُنعَّم التدرجات المتكتلة في السماء والظلال.", current.deband) { onChange(current.copy(deband = it)) }
@@ -57,7 +57,7 @@ fun PlayerEffectsPanel(
         }
         if (current.upscale == 3) Text("المستوى القوي يحتاج جهازاً قوياً، وقد يسبب تقطيعاً في الأجهزة المتوسطة.", color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
 
-        Text("الصوت", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+        Text("الصوت", color = Color.White, fontFamily = faceTitleFont(), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
         EffectsToggle("صوت محيطي للسماعات", "يوسّع مساحة الصوت في السماعات فيبدو كأنه من حولك.", current.spatial) { onChange(current.copy(spatial = it)) }
         EffectsToggle("توحيد مستوى الصوت", "يثبّت مستوى الصوت بين الملفات، فلا حاجة لتغييره مع كل ملف.", current.levelling) { onChange(current.copy(levelling = it)) }
         AudioMode.entries.forEach { mode ->
@@ -116,7 +116,7 @@ private fun EffectsOption(label: String, selected: Boolean, modifier: Modifier =
         color = if (selected) accent else Color.White,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         fontSize = 14.sp,
-        modifier = modifier.clip(RoundedCornerShape(10.dp))
+        modifier = modifier.clip(faceTile())
             .background(Color.White.copy(alpha = if (selected) 0.14f else 0.06f))
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 11.dp),
     )

@@ -47,13 +47,13 @@ fun SubtitleSyncCard(
     unavailableMessage: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    val accent = Color(0xFF42E8D5)
+    val accent = if (Prefs.face == AuraFace.Classic) Color(0xFF42E8D5) else LocalAura.current.accent
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Column(
             modifier.widthIn(max = 380.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xED17151D))
-                .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(18.dp))
+                .clip(if (Prefs.face == AuraFace.Classic) RoundedCornerShape(18.dp) else faceShape(Prefs.face))
+                .background(if (Prefs.face == AuraFace.Classic) Color(0xED17151D) else LocalAura.current.card.copy(alpha = .94f))
+                .border(1.dp, Color.White.copy(alpha = 0.15f), if (Prefs.face == AuraFace.Classic) RoundedCornerShape(18.dp) else faceShape(Prefs.face))
                 .pointerInput(Unit) { detectTapGestures(onTap = {}) }
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -96,7 +96,7 @@ private fun SyncCaptureButton(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = if (Prefs.face == AuraFace.Classic) RoundedCornerShape(12.dp) else faceTile()
     val foreground = if (captured) Color(0xFF160E27) else Color.White.copy(alpha = if (enabled) 1f else 0.4f)
     Row(
         modifier.clip(shape).background(if (captured) Color(0xFF42E8D5) else Color.White.copy(alpha = 0.12f))

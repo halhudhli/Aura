@@ -42,14 +42,14 @@ fun SubtitleAppearancePanel(
     val current = style.normalized()
     val accent = LocalAura.current.accent
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("مظهر الترجمة", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text("مظهر الترجمة", color = Color.White, fontFamily = faceTitleFont(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         AppearanceToggle("خط عريض", current.bold) { onChange(current.copy(bold = it)) }
 
         AppearanceLabel("لون النص")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             SubtitleTextColor.entries.forEach { option ->
                 Column(
-                    Modifier.width(48.dp).clip(RoundedCornerShape(10.dp))
+                    Modifier.width(48.dp).clip(faceTile())
                         .selectable(current.textColor == option, role = Role.RadioButton, onClick = { onChange(current.copy(textColor = option)) })
                         .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -126,7 +126,7 @@ private fun AppearanceOption(label: String, selected: Boolean, enabled: Boolean 
         label,
         color = if (enabled) Color.White else Color.Gray,
         fontSize = 13.sp,
-        modifier = Modifier.clip(RoundedCornerShape(10.dp))
+        modifier = Modifier.clip(faceTile())
             .background(if (selected) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
             .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 15.dp, vertical = 12.dp),
