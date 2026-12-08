@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -385,7 +386,7 @@ private fun AudioPage(st: FaceStyle, media: List<LibraryItem>, search: String, a
             }
             Spacer(Modifier.height(12.dp))
             androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (st.face == AuraFace.Calm) 0.dp else 8.dp)) {
-                androidx.compose.foundation.lazy.itemsIndexed(tracks, key = { _, it -> it.source }) { i, t -> FileRow(st, t, i, { a.playAll(tracks.drop(i).map { it.playRequest() }) }) }
+                itemsIndexed(tracks, key = { _, it -> it.source }) { i, t -> FileRow(st, t, i, { a.playAll(tracks.drop(i).map { it.playRequest() }) }) }
             }
         }
     }
@@ -431,7 +432,7 @@ private fun StreamsPage(st: FaceStyle, playlists: List<SavedPlaylist>, open: Str
         }
         val entries = list.entries.filter { it.title.contains(search, true) && (group == null || it.group == group) && (!favoriteOnly || Prefs.isFavorite(it.source)) }
         androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (st.face == AuraFace.Calm) 0.dp else 8.dp)) {
-            androidx.compose.foundation.lazy.itemsIndexed(entries, key = { i, e -> "$i:${e.source}" }) { i, e ->
+            itemsIndexed(entries, key = { i, e -> "$i:${e.source}" }) { i, e ->
                 FileRow(st, LibraryItem(e.source, e.title, e.request().mediaType, folder = e.group), i, { a.play(e.request()) }, e.logo, epgNow(e.epgId))
             }
         }
