@@ -111,6 +111,29 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
     if(settings) {BackHandler {settings=false};SettingsScreen(BuildConfig.VERSION_NAME){settings=false};return}
     if(audioExpanded) {BackHandler {audioExpanded=false};AudioScreen {audioExpanded=false};return}
     if(network){NetworkBrowser({network=false}){request->if(request.mediaType==MediaType.Playlist){network=false;importPlaylist(request.source,request.title)}else play(request)};return}
+    val dialogs: @Composable () -> Unit = {
+    if(linkDialog) {
+        var url by remember {mutableStateOf("")};var name by remember{mutableStateOf("")}
+        AlertDialog(onDismissRequest={linkDialog=false},title={Text(if(playlistLink)"إضافة قائمة"else"فتح رابط")},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(url,{url=it},label={Text("الرابط")},singleLine=true);OutlinedTextField(name,{name=it},label={Text("الاسم (اختياري)")},singleLine=true)
+        }},confirmButton={TextButton(enabled=MediaTypes.playableScheme(url.trim()),onClick={val source=url.trim();linkDialog=false
+            if(playlistLink)importPlaylist(source,name.takeIf{it.isNotBlank()})else play(PlayRequest(source,name.ifBlank{"وسائط مباشرة"},MediaTypes.classify(source)))
+        }){Text("فتح")}},dismissButton={TextButton(onClick={linkDialog=false}){Text("إلغاء")}})
+    }
+    if(xtream)XtreamDialog({xtream=false}){source->importPlaylist(source)}
+    if(epgDialog) {
+        val list=playlists.firstOrNull{it.id==selectedPlaylist}
+        var url by remember {mutableStateOf(list?.epgUrl.orEmpty())}
+        AlertDialog(onDismissRequest={epgDialog=false},title={Text("دليل البرامج XMLTV")},text={Column {
+            OutlinedTextField(url,{url=it},label={Text("رابط XMLTV أو XMLTV.GZ")})
+            Text("تصحيح الوقت: $epgOffset دقيقة")
+            Row {TextButton(onClick={epgOffset-=30}){Text("−30")};TextButton(onClick={epgOffset=0}){Text("إعادة")};TextButton(onClick={epgOffset+=30}){Text("+30")}}
+        }},confirmButton={TextButton(onClick={epgDialog=false;if(list!=null)scope.launch {
+            val updated=list.copy(epgUrl=url.trim());PlaylistRepository.save(context,updated);playlists=PlaylistRepository.load(context)
+            runCatching{EpgRepository.load(context,list.id,url.trim(),true)}.onSuccess{epg=it}.onFailure{message=it.message}
+        }}){Text("حفظ وتحديث")}},dismissButton={TextButton(onClick={epgDialog=false}){Text("إلغاء")}})
+    }
+    }
     // The chosen interface (قاعة العرض · الموجة · سكون) draws its own home and folder pages.
     val face=Prefs.face
     var openFolder by remember{mutableStateOf<String?>(null)}
@@ -136,6 +159,32 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
             if(AudioPlayback.title.isNotBlank())Box(Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp),contentAlignment=Alignment.BottomCenter){AudioMiniPlayer{audioExpanded=true}}
             return
         }
+        // الملفات · الصوت · البث in the same interface: folders as sections, then the files.
+        FaceBrowse(face,tab,media,playlists,selectedPlaylist,search,
+            epgNow={id->val now=clock-epgOffset*60000L;epgByChannel[id]?.firstOrNull{now>=it.start && now<it.end}?.title},
+            loading=loading,message=message,onDismissMessage={message=null},
+            a=BrowseActions(
+                openTab={tab=it;folder=null;selectedPlaylist=null;group=null},
+                openSettings={settings=true},
+                openNetwork={network=true},
+                openFolder={openFolder=it},
+                play={play(it)},
+                playAll={list->if(list.isNotEmpty())AudioPlayback.play(context,list)},
+                addFiles={filePicker.launch(arrayOf("video/*","audio/*","application/x-mpegurl","application/vnd.apple.mpegurl"))},
+                addFolder={folderPicker.launch(null)},
+                openLink={playlistLink=false;linkDialog=true},
+                addPlaylist={playlistLink=true;linkDialog=true},
+                xtream={xtream=true},
+                epg={epgDialog=true},
+                refresh={revision++},
+                updatePlaylist={p->importPlaylist(p.source,p.name)},
+                deletePlaylist={p->scope.launch{PlaylistRepository.delete(context,p.id);playlists=PlaylistRepository.load(context)}},
+                requestAccess=if(!access.videos || !access.audio || access.selectedOnly)({permissions.launch(requestedLibraryPermissions())}) else null,
+                openAudio={audioExpanded=true},
+                selectPlaylist={selectedPlaylist=it},
+            ))
+        dialogs()
+        return
     }
     if(folder!=null || selectedPlaylist!=null)BackHandler {folder=null;selectedPlaylist=null;group=null}
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -234,27 +283,7 @@ fun MediaCenterScreen(incoming:List<IncomingMedia>,onConsumed:()->Unit,onPlay:(P
             }
         }
     }
-    if(linkDialog) {
-        var url by remember {mutableStateOf("")};var name by remember{mutableStateOf("")}
-        AlertDialog(onDismissRequest={linkDialog=false},title={Text(if(playlistLink)"إضافة قائمة"else"فتح رابط")},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(url,{url=it},label={Text("الرابط")},singleLine=true);OutlinedTextField(name,{name=it},label={Text("الاسم (اختياري)")},singleLine=true)
-        }},confirmButton={TextButton(enabled=MediaTypes.playableScheme(url.trim()),onClick={val source=url.trim();linkDialog=false
-            if(playlistLink)importPlaylist(source,name.takeIf{it.isNotBlank()})else play(PlayRequest(source,name.ifBlank{"وسائط مباشرة"},MediaTypes.classify(source)))
-        }){Text("فتح")}},dismissButton={TextButton(onClick={linkDialog=false}){Text("إلغاء")}})
-    }
-    if(xtream)XtreamDialog({xtream=false}){source->importPlaylist(source)}
-    if(epgDialog) {
-        val list=playlists.firstOrNull{it.id==selectedPlaylist}
-        var url by remember {mutableStateOf(list?.epgUrl.orEmpty())}
-        AlertDialog(onDismissRequest={epgDialog=false},title={Text("دليل البرامج XMLTV")},text={Column {
-            OutlinedTextField(url,{url=it},label={Text("رابط XMLTV أو XMLTV.GZ")})
-            Text("تصحيح الوقت: $epgOffset دقيقة")
-            Row {TextButton(onClick={epgOffset-=30}){Text("−30")};TextButton(onClick={epgOffset=0}){Text("إعادة")};TextButton(onClick={epgOffset+=30}){Text("+30")}}
-        }},confirmButton={TextButton(onClick={epgDialog=false;if(list!=null)scope.launch {
-            val updated=list.copy(epgUrl=url.trim());PlaylistRepository.save(context,updated);playlists=PlaylistRepository.load(context)
-            runCatching{EpgRepository.load(context,list.id,url.trim(),true)}.onSuccess{epg=it}.onFailure{message=it.message}
-        }}){Text("حفظ وتحديث")}},dismissButton={TextButton(onClick={epgDialog=false}){Text("إلغاء")}})
-    }
+    dialogs()
 }
 
 @Composable private fun CenterTabs(selected:Int,onSelect:(Int)->Unit,vertical:Boolean) {

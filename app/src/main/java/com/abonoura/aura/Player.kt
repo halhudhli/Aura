@@ -15,6 +15,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -850,20 +853,44 @@ private fun FlatButton(icon: ImageVector, description: String, onClick: () -> Un
 
 @Composable
 private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).clickable(onClick = onClose)) {
+    val face = Prefs.face
+    val c = LocalAura.current
+    // Each interface draws its own panel: a cinema strip, a wave bubble, or a calm sheet.
+    val panelShape = when (face) {
+        AuraFace.Wave -> RoundedCornerShape(topStart = 34.dp, bottomStart = 34.dp)
+        AuraFace.Cinema -> RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
+        else -> RoundedCornerShape(0.dp)
+    }
+    val panelColor = when (face) {
+        AuraFace.Classic -> Color(0xF2141414)
+        AuraFace.Calm -> Color(0xF5101113)
+        else -> c.card.copy(alpha = .96f)
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = if (face == AuraFace.Calm) 0.55f else 0.35f)).clickable(onClick = onClose)) {
         Column(
             Modifier
                 .align(Alignment.CenterEnd)
                 .fillMaxHeight()
-                .widthIn(max = 340.dp)
+                .widthIn(max = if (face == AuraFace.Calm) 400.dp else 360.dp)
                 .fillMaxWidth(0.8f)
-                .background(Color(0xF2141414))
+                .clip(panelShape)
+                .background(panelColor)
+                .then(if (face == AuraFace.Classic) Modifier else Modifier.border(if (face == AuraFace.Wave) 2.dp else 1.dp, c.line, panelShape))
                 .clickable(enabled = false) { }
-                .padding(18.dp)
+                .padding(horizontal = if (face == AuraFace.Calm) 28.dp else 18.dp, vertical = 18.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+            when (face) {
+                AuraFace.Classic -> Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                AuraFace.Cinema -> {
+                    Text("AURA", color = c.accent, fontSize = 10.sp, fontFamily = FaceFonts.mono, letterSpacing = 3.sp)
+                    Text(title, color = c.text, fontSize = 26.sp, fontFamily = FaceFonts.amiri, fontWeight = FontWeight.Bold)
+                    Box(Modifier.fillMaxWidth().padding(bottom = 8.dp).height(1.dp).background(Brush.horizontalGradient(listOf(c.accent.copy(alpha = .5f), Color.Transparent))))
+                }
+                AuraFace.Wave -> Text(title, color = c.text, fontSize = 28.sp, fontFamily = FaceFonts.alexandria, fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 8.dp))
+                AuraFace.Calm -> Text(title, color = c.text, fontSize = 24.sp, fontFamily = FaceFonts.plex, fontWeight = FontWeight.ExtraLight, modifier = Modifier.padding(bottom = 14.dp))
+            }
             content()
         }
     }
@@ -871,14 +898,21 @@ private fun SidePanel(title: String, onClose: () -> Unit, content: @Composable (
 
 @Composable
 private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
+    val face = Prefs.face
+    val c = LocalAura.current
+    val shape = when (face) { AuraFace.Wave -> RoundedCornerShape(50); AuraFace.Calm -> RoundedCornerShape(0.dp); AuraFace.Cinema -> RoundedCornerShape(4.dp); else -> RoundedCornerShape(12.dp) }
+    val selectedFill = when (face) { AuraFace.Wave -> c.text; AuraFace.Cinema -> c.accent.copy(alpha = .16f); AuraFace.Calm -> Color.Transparent; else -> Color.White.copy(alpha = 0.14f) }
+    val ink = if (selected && face == AuraFace.Wave) Color(0xFF0A0820) else if (selected && face == AuraFace.Calm) c.accent else Color.White
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(if (selected) Color.White.copy(alpha = 0.14f) else Color.Transparent)
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(shape)
+            .background(if (selected) selectedFill else Color.Transparent)
+            .then(if (face == AuraFace.Calm) Modifier.drawBehind { drawLine(c.line, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1f) } else Modifier)
             .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = LocalAura.current.accent, modifier = Modifier.size(20.dp))
+        Text(label, color = ink, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+            fontWeight = when { face == AuraFace.Wave && selected -> FontWeight.ExtraBold; face == AuraFace.Calm -> FontWeight.Light; else -> null })
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = if (face == AuraFace.Wave) Color(0xFF0A0820) else c.accent, modifier = Modifier.size(20.dp))
     }
 }
 

@@ -2,6 +2,8 @@ package com.abonoura.aura
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -283,15 +285,24 @@ private fun FolderRow(folder: Folder, onClick: () -> Unit) {
 @Composable
 fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = LocalAura.current
-    val shape = RoundedCornerShape(16.dp)
+    val face = Prefs.face
+    val shape = when (face) { AuraFace.Calm -> RoundedCornerShape(2.dp); AuraFace.Classic -> RoundedCornerShape(16.dp); else -> RoundedCornerShape(50) }
+    val fill = if (face == AuraFace.Wave) colors.text else colors.accent
+    val ink = if (face == AuraFace.Wave) Color(0xFF0A0820) else colors.onAccent
     Text(
         label,
-        color = if (selected) colors.onAccent else colors.text,
+        color = if (selected) ink else colors.text,
         fontSize = 13.sp,
+        fontWeight = when { face == AuraFace.Wave -> FontWeight.Bold; face == AuraFace.Calm -> FontWeight.Light; else -> null },
         modifier = Modifier
-            .then(if (selected) Modifier.clip(shape).background(colors.accent) else Modifier.auraCard(shape))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .then(when {
+                selected -> Modifier.clip(shape).background(fill)
+                face == AuraFace.Classic -> Modifier.auraCard(shape)
+                else -> Modifier.clip(shape).border(if (face == AuraFace.Wave) 2.dp else 1.dp, if (face == AuraFace.Calm) colors.line else colors.text.copy(alpha = .16f), shape)
+            })
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
     )
 }
 

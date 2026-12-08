@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.Shapes
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -104,7 +105,23 @@ private val AuraTypography=Typography().let{t->t.copy(
 @Composable
 fun Modifier.auraCard(shape: Shape = CardShape): Modifier {
     val c = LocalAura.current
-    return this.clip(shape).background(if(Prefs.face==AuraFace.Classic && Prefs.look==AuraLook.Glass)c.card.copy(alpha=Prefs.glassOpacity/100f)else c.card).border(1.dp, c.line, shape)
+    val face = Prefs.face
+    val s = if (shape === CardShape) faceShape(face) else shape
+    return when (face) {
+        AuraFace.Classic -> this.clip(s).background(if(Prefs.look==AuraLook.Glass)c.card.copy(alpha=Prefs.glassOpacity/100f)else c.card).border(1.dp, c.line, s)
+        // سكون: no fill, a hairline only.
+        AuraFace.Calm -> this.clip(s).border(1.dp, c.line, s)
+        AuraFace.Wave -> this.clip(s).background(c.card).border(2.dp, c.line, s)
+        AuraFace.Cinema -> this.clip(s).background(c.card).border(1.dp, c.line, s)
+    }
+}
+
+/** The card corner of each interface: cinema frames, wave bubbles, calm squares. */
+fun faceShape(face: AuraFace): Shape = when (face) {
+    AuraFace.Cinema -> RoundedCornerShape(4.dp)
+    AuraFace.Wave -> RoundedCornerShape(22.dp, 22.dp, 4.dp, 22.dp)
+    AuraFace.Calm -> RoundedCornerShape(2.dp)
+    AuraFace.Classic -> CardShape
 }
 
 /** Applies the look and draws its background once, behind every screen. */
@@ -121,13 +138,30 @@ fun AuraTheme(motionEnabled: Boolean = true, content: @Composable () -> Unit) {
             bodyLarge=t.bodyLarge.copy(fontFamily=f),bodyMedium=t.bodyMedium.copy(fontFamily=f),bodySmall=t.bodySmall.copy(fontFamily=f),
             labelLarge=t.labelLarge.copy(fontFamily=f),labelMedium=t.labelMedium.copy(fontFamily=f),labelSmall=t.labelSmall.copy(fontFamily=f)) } }
     }
-    val scheme = if (colors.isLight) {
+    val tone = face.tone()
+    val scheme = if (face != AuraFace.Classic) {
+        // Dialogs, sliders, switches and fields take the face's own colours.
+        darkColorScheme(
+            primary = colors.accent, onPrimary = colors.onAccent, secondary = tone.violet, onSecondary = Color.White,
+            tertiary = tone.gold, background = colors.card, onBackground = colors.text,
+            surface = colors.card, onSurface = colors.text, surfaceVariant = tone.raised, onSurfaceVariant = colors.subText,
+            surfaceContainer = colors.card, surfaceContainerHigh = tone.raised, surfaceContainerHighest = tone.raised,
+            surfaceContainerLow = colors.card, surfaceContainerLowest = colors.card,
+            outline = colors.line, outlineVariant = colors.line, secondaryContainer = colors.accent.copy(alpha = .18f), onSecondaryContainer = colors.text,
+        )
+    } else if (colors.isLight) {
         lightColorScheme(primary = colors.accent, onPrimary = colors.onAccent, secondary = Color(0xFF7242D0), surface = Color.White, onSurface = colors.text)
     } else {
         darkColorScheme(primary = colors.accent, onPrimary = colors.onAccent, secondary = Color(0xFFB69BFF), surface = Color(0xFF10192B), onSurface = colors.text)
     }
     CompositionLocalProvider(LocalAura provides colors) {
-        MaterialTheme(colorScheme = scheme, typography=typography) {
+        val shapes = remember(face) { when (face) {
+        AuraFace.Cinema -> Shapes(RoundedCornerShape(2.dp), RoundedCornerShape(4.dp), RoundedCornerShape(4.dp), RoundedCornerShape(6.dp), RoundedCornerShape(8.dp))
+        AuraFace.Wave -> Shapes(RoundedCornerShape(10.dp), RoundedCornerShape(16.dp), RoundedCornerShape(22.dp), RoundedCornerShape(28.dp, 28.dp, 6.dp, 28.dp), RoundedCornerShape(34.dp, 34.dp, 6.dp, 34.dp))
+        AuraFace.Calm -> Shapes(RoundedCornerShape(0.dp), RoundedCornerShape(2.dp), RoundedCornerShape(2.dp), RoundedCornerShape(2.dp), RoundedCornerShape(2.dp))
+        AuraFace.Classic -> Shapes()
+    } }
+        MaterialTheme(colorScheme = scheme, typography=typography, shapes=shapes) {
             Box(Modifier.fillMaxSize().background(colors.background)) {
                 if (face == AuraFace.Classic && look == AuraLook.Glass) WallpaperBackground(motionEnabled)
                 content()

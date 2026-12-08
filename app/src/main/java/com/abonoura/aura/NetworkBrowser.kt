@@ -34,8 +34,13 @@ import kotlinx.coroutines.launch
     fun back(){val source=selected;if(source==null)onBack()else if(path.trimEnd('/')==source.root.trimEnd('/'))selected=null else path=path.trimEnd('/').substringBeforeLast('/',"").ifBlank{"/"}}
     BackHandler{back()}
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        if(Prefs.face!=AuraFace.Classic){
+            FacePageHeader(selected?.name ?: "الشبكة وNAS","AURA · NETWORK"){back()}
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Chip("إضافة خادم",false){add=true};Chip("تحديث",false){reload++}}
+        }else{
         Row {TopIcon(Icons.AutoMirrored.Rounded.ArrowBack,"رجوع"){back()};Text("الشبكة وNAS",color=c.text,fontSize=24.sp)}
         Row {TextButton(onClick={add=true}){Text("إضافة خادم")};TextButton(onClick={reload++}){Text("تحديث")}}
+        }
         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
         trust?.let{fingerprint->Column(Modifier.auraCard().padding(12.dp)) {
@@ -46,7 +51,7 @@ import kotlinx.coroutines.launch
         val source=selected
         if(source==null)LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp)) {
             items(sources,key={it.id}){server->Column(Modifier.fillMaxWidth().auraCard().clickable{selected=server;path=server.root}.padding(16.dp)) {
-                Text(server.name,color=c.text,fontSize=20.sp);Text("${server.protocol} · ${server.host}",color=c.subText)
+                Text(server.name,color=c.text,fontSize=20.sp,fontFamily=if(Prefs.face==AuraFace.Cinema)FaceFonts.amiri else null,fontWeight=if(Prefs.face==AuraFace.Wave)androidx.compose.ui.text.font.FontWeight.ExtraBold else null);Text("${server.protocol} · ${server.host}",color=c.subText)
                 TextButton(onClick={NetworkSources.remove(context,server.id);sources=NetworkSources.all(context)}){Text("حذف")}
             }}
             if(sources.isEmpty())item{Text("يُضاف خادم SMB أو SFTP أو FTP/FTPS، أو تُستخدم «إضافة مجلد» للوصول إلى مزوّد ملفات على الجهاز.",color=c.subText)}

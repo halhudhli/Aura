@@ -30,6 +30,7 @@ import androidx.media3.common.Player
 }
 
 @Composable fun AudioScreen(onBack:()->Unit) {
+    if(Prefs.face!=AuraFace.Classic){FaceAudioScreen(onBack);return}
     val context=androidx.compose.ui.platform.LocalContext.current
     val c=LocalAura.current;val player=AudioPlayback.controller
     var repeat by remember {mutableIntStateOf(player?.repeatMode ?: 0)}
